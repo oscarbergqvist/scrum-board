@@ -3,7 +3,7 @@ import { groupBy } from '../lib/groupBy.js';
 
 const UNASSIGNED = 'unassigned';
 
-export default function ByAssigneeView({ items, members, onUpdate, onRemove }) {
+export default function ByAssigneeView({ items, members, milestones, allTags, onUpdate, onRemove, getOrCreateTag }) {
   const groups = groupBy(items, (item) => item.assignee_id ?? UNASSIGNED);
   const groupOrder = [...members.map((m) => m.id), UNASSIGNED];
 
@@ -30,8 +30,11 @@ export default function ByAssigneeView({ items, members, onUpdate, onRemove }) {
                 key={item.id}
                 item={item}
                 members={members}
+                milestones={milestones}
+                allTags={allTags}
                 onUpdate={onUpdate}
                 onRemove={onRemove}
+                getOrCreateTag={getOrCreateTag}
               />
             ))}
           </div>

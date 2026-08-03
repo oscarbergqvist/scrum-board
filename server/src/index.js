@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import './db.js';
 import { teamMembersRouter } from './routes/teamMembers.js';
 import { backlogItemsRouter } from './routes/backlogItems.js';
+import { milestonesRouter } from './routes/milestones.js';
+import { tagsRouter } from './routes/tags.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 4000;
@@ -18,6 +20,8 @@ app.use(express.json());
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/team-members', teamMembersRouter);
 app.use('/api/backlog-items', backlogItemsRouter);
+app.use('/api/milestones', milestonesRouter);
+app.use('/api/tags', tagsRouter);
 
 // In production, the client is built to client/dist and served from here so
 // the whole app is a single process the team can reach on the LAN.

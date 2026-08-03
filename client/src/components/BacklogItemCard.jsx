@@ -1,3 +1,5 @@
+import TagPicker from './TagPicker.jsx';
+
 const STATUS_LABELS = {
   backlog: 'Backlog',
   todo: 'To Do',
@@ -5,7 +7,15 @@ const STATUS_LABELS = {
   done: 'Done',
 };
 
-export default function BacklogItemCard({ item, members, onUpdate, onRemove }) {
+export default function BacklogItemCard({
+  item,
+  members,
+  milestones,
+  allTags,
+  onUpdate,
+  onRemove,
+  getOrCreateTag,
+}) {
   const assignee = members.find((m) => m.id === item.assignee_id);
 
   return (
@@ -41,6 +51,19 @@ export default function BacklogItemCard({ item, members, onUpdate, onRemove }) {
             </option>
           ))}
         </select>
+        <select
+          value={item.milestone_id ?? ''}
+          onChange={(e) =>
+            onUpdate(item.id, { milestone_id: e.target.value ? Number(e.target.value) : null })
+          }
+        >
+          <option value="">No milestone</option>
+          {milestones.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
       </div>
       {assignee && (
         <div className="assignee-tag">
@@ -48,6 +71,12 @@ export default function BacklogItemCard({ item, members, onUpdate, onRemove }) {
           {assignee.name}
         </div>
       )}
+      <TagPicker
+        allTags={allTags}
+        selectedTagIds={item.tag_ids}
+        onChange={(tag_ids) => onUpdate(item.id, { tag_ids })}
+        getOrCreateTag={getOrCreateTag}
+      />
     </div>
   );
 }

@@ -28,4 +28,16 @@ export const api = {
       request(`/backlog-items/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     remove: (id) => request(`/backlog-items/${id}`, { method: 'DELETE' }),
   },
+  milestones: {
+    list: () => request('/milestones'),
+    create: (data) => request('/milestones', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id, data) =>
+      request(`/milestones/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    remove: (id) => request(`/milestones/${id}`, { method: 'DELETE' }),
+  },
+  tags: {
+    list: () => request('/tags'),
+    create: (data) => request('/tags', { method: 'POST', body: JSON.stringify(data) }),
+    remove: (id) => request(`/tags/${id}`, { method: 'DELETE' }),
+  },
 };

@@ -8,6 +8,8 @@ export default function Header({
   activeView,
   onChangeView,
   onManageTeam,
+  onManageMilestones,
+  onManageTags,
 }) {
   return (
     <header className="app-header">
@@ -25,7 +27,9 @@ export default function Header({
       </nav>
       <div className="header-right">
         <WhoAmI members={members} currentUserId={currentUserId} onChange={onChangeCurrentUser} />
-        <button onClick={onManageTeam}>Manage team</button>
+        <button onClick={onManageTeam}>Team</button>
+        <button onClick={onManageMilestones}>Milestones</button>
+        <button onClick={onManageTags}>Tags</button>
       </div>
     </header>
   );

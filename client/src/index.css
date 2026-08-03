@@ -290,3 +290,110 @@ input, textarea, select {
   font-size: 0.8rem;
   color: var(--text-muted);
 }
+
+.tag-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(58, 134, 255, 0.15);
+  color: var(--accent);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.tag-chip button {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.tag-input {
+  border: none;
+  background: transparent;
+  padding: 0.2rem 0.1rem;
+  font-size: 0.85rem;
+  min-width: 90px;
+  flex: 1;
+}
+
+.tag-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.tag-filter-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-right: 0.2rem;
+}
+
+.filter-chip {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.filter-chip.active {
+  background: var(--accent);
+  color: white;
+}
+
+.link-button {
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  text-decoration: underline;
+  padding: 0.15rem 0.3rem;
+  font-size: 0.8rem;
+}
+
+.timeline-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.timeline-section {
+  border-left: 3px solid var(--accent);
+  padding-left: 1rem;
+}
+
+.timeline-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.timeline-heading h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.timeline-date {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.timeline-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
