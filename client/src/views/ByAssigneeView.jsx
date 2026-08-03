@@ -1,45 +1,45 @@
 import BacklogItemCard from '../components/BacklogItemCard.jsx';
-import { groupBy } from '../lib/groupBy.js';
-
-const UNASSIGNED = 'unassigned';
 
 export default function ByAssigneeView({ items, members, milestones, allTags, onUpdate, onRemove, getOrCreateTag }) {
-  const groups = groupBy(items, (item) => item.assignee_id ?? UNASSIGNED);
-  const groupOrder = [...members.map((m) => m.id), UNASSIGNED];
+  const unassigned = items.filter((item) => item.assignees.length === 0);
+
+  const renderItems = (groupItems) =>
+    groupItems.map((item) => (
+      <BacklogItemCard
+        key={item.id}
+        item={item}
+        members={members}
+        milestones={milestones}
+        allTags={allTags}
+        onUpdate={onUpdate}
+        onRemove={onRemove}
+        getOrCreateTag={getOrCreateTag}
+      />
+    ));
 
   return (
     <div className="board-view">
-      {groupOrder.map((key) => {
-        const groupItems = groups.get(key);
-        if (!groupItems || groupItems.length === 0) return null;
-        const member = members.find((m) => m.id === key);
+      {members.map((member) => {
+        const groupItems = items.filter((item) =>
+          item.assignees.some((a) => a.team_member_id === member.id)
+        );
+        if (groupItems.length === 0) return null;
         return (
-          <div key={key} className="board-column">
+          <div key={member.id} className="board-column">
             <h3>
-              {member ? (
-                <>
-                  <span className="dot" style={{ background: member.color }} />
-                  {member.name}
-                </>
-              ) : (
-                'Unassigned'
-              )}
+              <span className="dot" style={{ background: member.color }} />
+              {member.name}
             </h3>
-            {groupItems.map((item) => (
-              <BacklogItemCard
-                key={item.id}
-                item={item}
-                members={members}
-                milestones={milestones}
-                allTags={allTags}
-                onUpdate={onUpdate}
-                onRemove={onRemove}
-                getOrCreateTag={getOrCreateTag}
-              />
-            ))}
+            {renderItems(groupItems)}
           </div>
         );
       })}
+      {unassigned.length > 0 && (
+        <div className="board-column">
+          <h3>Unassigned</h3>
+          {renderItems(unassigned)}
+        </div>
+      )}
     </div>
   );
 }

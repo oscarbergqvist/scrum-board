@@ -3,6 +3,7 @@ import BoardView from '../views/BoardView.jsx';
 import ByAssigneeView from '../views/ByAssigneeView.jsx';
 import MilestoneView from '../views/MilestoneView.jsx';
 import ByTagView from '../views/ByTagView.jsx';
+import CapacityView from '../views/CapacityView.jsx';
 
 // Central registry of backlog views. Each view receives the same props
 // (items, members, milestones, allTags, onUpdate, onRemove, getOrCreateTag)
@@ -15,4 +16,5 @@ export const VIEWS = [
   { id: 'assignee', label: 'By Assignee', component: ByAssigneeView },
   { id: 'milestone', label: 'Milestones', component: MilestoneView },
   { id: 'tag', label: 'By Tag', component: ByTagView },
+  { id: 'capacity', label: 'Capacity', component: CapacityView },
 ];

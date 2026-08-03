@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import TagPicker from './TagPicker.jsx';
+import AssigneePicker from './AssigneePicker.jsx';
 
 export default function BacklogItemForm({
   members,
@@ -11,7 +12,9 @@ export default function BacklogItemForm({
 }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [assigneeId, setAssigneeId] = useState(defaultAssigneeId ?? '');
+  const [assignees, setAssignees] = useState(
+    defaultAssigneeId ? [{ team_member_id: defaultAssigneeId, capacity_percent: null }] : []
+  );
   const [milestoneId, setMilestoneId] = useState('');
   const [tagIds, setTagIds] = useState([]);
   const [submitting, setSubmitting] = useState(false);
@@ -24,7 +27,7 @@ export default function BacklogItemForm({
       await onCreate({
         title: title.trim(),
         description: description.trim() || null,
-        assignee_id: assigneeId ? Number(assigneeId) : null,
+        assignees,
         milestone_id: milestoneId ? Number(milestoneId) : null,
         tag_ids: tagIds,
       });
@@ -58,15 +61,13 @@ export default function BacklogItemForm({
         onChange={setTagIds}
         getOrCreateTag={getOrCreateTag}
       />
+      <AssigneePicker
+        members={members}
+        selectedAssignees={assignees}
+        onChange={setAssignees}
+        showCapacity={false}
+      />
       <div className="item-form-row">
-        <select value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)}>
-          <option value="">Unassigned</option>
-          {members.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
         <select value={milestoneId} onChange={(e) => setMilestoneId(e.target.value)}>
           <option value="">No milestone</option>
           {milestones.map((m) => (

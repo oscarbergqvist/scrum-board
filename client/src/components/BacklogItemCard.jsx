@@ -1,4 +1,5 @@
 import TagPicker from './TagPicker.jsx';
+import AssigneePicker from './AssigneePicker.jsx';
 
 const STATUS_LABELS = {
   backlog: 'Backlog',
@@ -16,7 +17,7 @@ export default function BacklogItemCard({
   onRemove,
   getOrCreateTag,
 }) {
-  const assignee = members.find((m) => m.id === item.assignee_id);
+  const isInProgress = item.status === 'in_progress';
 
   return (
     <div className="card">
@@ -39,19 +40,6 @@ export default function BacklogItemCard({
           ))}
         </select>
         <select
-          value={item.assignee_id ?? ''}
-          onChange={(e) =>
-            onUpdate(item.id, { assignee_id: e.target.value ? Number(e.target.value) : null })
-          }
-        >
-          <option value="">Unassigned</option>
-          {members.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-        <select
           value={item.milestone_id ?? ''}
           onChange={(e) =>
             onUpdate(item.id, { milestone_id: e.target.value ? Number(e.target.value) : null })
@@ -65,12 +53,12 @@ export default function BacklogItemCard({
           ))}
         </select>
       </div>
-      {assignee && (
-        <div className="assignee-tag">
-          <span className="dot" style={{ background: assignee.color }} />
-          {assignee.name}
-        </div>
-      )}
+      <AssigneePicker
+        members={members}
+        selectedAssignees={item.assignees}
+        onChange={(assignees) => onUpdate(item.id, { assignees })}
+        showCapacity={isInProgress}
+      />
       <TagPicker
         allTags={allTags}
         selectedTagIds={item.tag_ids}
