@@ -7,6 +7,17 @@
   --text: #1f2430;
   --text-muted: #6b7280;
   --accent: #3a86ff;
+
+  /* Validated categorical palette (dataviz skill default) — fixed order, never cycled. */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --series-5: #e87ba4;
+  --series-6: #008300;
+  --series-7: #4a3aa7;
+  --series-8: #e34948;
+  --series-other: #9aa0aa;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -16,6 +27,16 @@
     --border: #33373f;
     --text: #e8e9ec;
     --text-muted: #9aa0aa;
+
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --series-4: #c98500;
+    --series-5: #d55181;
+    --series-6: #008300;
+    --series-7: #9085e9;
+    --series-8: #e66767;
+    --series-other: #6b7280;
   }
 }
 
@@ -450,14 +471,20 @@ input, textarea, select {
   gap: 1rem;
 }
 
-.capacity-summary {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
+.capacity-distribution {
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.capacity-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
 }
 
 .capacity-summary-total {
@@ -469,6 +496,53 @@ input, textarea, select {
 .capacity-summary-label {
   color: var(--text-muted);
   font-size: 0.9rem;
+}
+
+.distribution-bar {
+  display: flex;
+  height: 20px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.distribution-segment {
+  height: 100%;
+}
+
+.distribution-segment:not(:last-child) {
+  border-right: 2px solid var(--card-bg);
+}
+
+.distribution-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.1rem;
+}
+
+.distribution-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.legend-label {
+  color: var(--text);
+}
+
+.legend-value {
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .view-section-heading {
