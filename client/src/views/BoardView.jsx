@@ -1,0 +1,25 @@
+import BacklogItemCard, { STATUS_LABELS } from '../components/BacklogItemCard.jsx';
+import { groupBy } from '../lib/groupBy.js';
+
+export default function BoardView({ items, members, onUpdate, onRemove }) {
+  const columns = groupBy(items, (item) => item.status);
+
+  return (
+    <div className="board-view">
+      {Object.entries(STATUS_LABELS).map(([status, label]) => (
+        <div key={status} className="board-column">
+          <h3>{label}</h3>
+          {(columns.get(status) ?? []).map((item) => (
+            <BacklogItemCard
+              key={item.id}
+              item={item}
+              members={members}
+              onUpdate={onUpdate}
+              onRemove={onRemove}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
