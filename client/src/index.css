@@ -450,6 +450,43 @@ input, textarea, select {
   gap: 1rem;
 }
 
+.capacity-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+}
+
+.capacity-summary-total {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.capacity-summary-label {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.view-section-heading {
+  margin: 0.5rem 0 -0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.capacity-view-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
 .capacity-card {
   background: var(--card-bg);
   border: 1px solid var(--border);
