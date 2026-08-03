@@ -10,6 +10,7 @@ export default function BacklogItemForm({
   onCreate,
   getOrCreateTag,
 }) {
+  const [expanded, setExpanded] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [assignees, setAssignees] = useState(
@@ -40,8 +41,27 @@ export default function BacklogItemForm({
     }
   };
 
+  if (!expanded) {
+    return (
+      <button type="button" className="add-item-toggle" onClick={() => setExpanded(true)}>
+        + Add backlog item
+      </button>
+    );
+  }
+
   return (
     <form className="item-form" onSubmit={handleSubmit}>
+      <div className="item-form-header">
+        <span>New backlog item</span>
+        <button
+          type="button"
+          className="icon-button"
+          title="Collapse"
+          onClick={() => setExpanded(false)}
+        >
+          ×
+        </button>
+      </div>
       <input
         type="text"
         placeholder="New backlog item title"

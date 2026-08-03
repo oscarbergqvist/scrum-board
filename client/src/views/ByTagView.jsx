@@ -1,6 +1,16 @@
 import BacklogItemCard from '../components/BacklogItemCard.jsx';
 
-export default function ByTagView({ items, members, milestones, allTags, onUpdate, onRemove, getOrCreateTag }) {
+export default function ByTagView({
+  items,
+  members,
+  milestones,
+  allTags,
+  expandedItemIds,
+  onToggleCollapse,
+  onUpdate,
+  onRemove,
+  getOrCreateTag,
+}) {
   const sortedTags = [...allTags].sort((a, b) => a.name.localeCompare(b.name));
   const untagged = items.filter((item) => item.tag_ids.length === 0);
 
@@ -15,6 +25,8 @@ export default function ByTagView({ items, members, milestones, allTags, onUpdat
           members={members}
           milestones={milestones}
           allTags={allTags}
+          collapsed={!expandedItemIds.has(item.id)}
+          onToggleCollapse={onToggleCollapse}
           onUpdate={onUpdate}
           onRemove={onRemove}
           getOrCreateTag={getOrCreateTag}

@@ -1,7 +1,17 @@
 import BacklogItemCard, { STATUS_LABELS } from '../components/BacklogItemCard.jsx';
 import { groupBy } from '../lib/groupBy.js';
 
-export default function BoardView({ items, members, milestones, allTags, onUpdate, onRemove, getOrCreateTag }) {
+export default function BoardView({
+  items,
+  members,
+  milestones,
+  allTags,
+  expandedItemIds,
+  onToggleCollapse,
+  onUpdate,
+  onRemove,
+  getOrCreateTag,
+}) {
   const columns = groupBy(items, (item) => item.status);
 
   return (
@@ -16,6 +26,8 @@ export default function BoardView({ items, members, milestones, allTags, onUpdat
               members={members}
               milestones={milestones}
               allTags={allTags}
+              collapsed={!expandedItemIds.has(item.id)}
+              onToggleCollapse={onToggleCollapse}
               onUpdate={onUpdate}
               onRemove={onRemove}
               getOrCreateTag={getOrCreateTag}

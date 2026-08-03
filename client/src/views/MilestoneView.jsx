@@ -9,6 +9,8 @@ export default function MilestoneView({
   members,
   milestones,
   allTags,
+  expandedItemIds,
+  onToggleCollapse,
   onUpdate,
   onRemove,
   getOrCreateTag,
@@ -30,6 +32,8 @@ export default function MilestoneView({
           members={members}
           milestones={milestones}
           allTags={allTags}
+          collapsed={!expandedItemIds.has(item.id)}
+          onToggleCollapse={onToggleCollapse}
           onUpdate={onUpdate}
           onRemove={onRemove}
           getOrCreateTag={getOrCreateTag}

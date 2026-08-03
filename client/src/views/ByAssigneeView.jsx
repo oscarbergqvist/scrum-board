@@ -1,7 +1,17 @@
 import BacklogItemCard from '../components/BacklogItemCard.jsx';
 import { inProgressCapacityEntries, sumCapacity } from '../lib/capacity.js';
 
-export default function ByAssigneeView({ items, members, milestones, allTags, onUpdate, onRemove, getOrCreateTag }) {
+export default function ByAssigneeView({
+  items,
+  members,
+  milestones,
+  allTags,
+  expandedItemIds,
+  onToggleCollapse,
+  onUpdate,
+  onRemove,
+  getOrCreateTag,
+}) {
   const unassigned = items.filter((item) => item.assignees.length === 0);
 
   const renderItems = (groupItems) =>
@@ -12,6 +22,8 @@ export default function ByAssigneeView({ items, members, milestones, allTags, on
         members={members}
         milestones={milestones}
         allTags={allTags}
+        collapsed={!expandedItemIds.has(item.id)}
+        onToggleCollapse={onToggleCollapse}
         onUpdate={onUpdate}
         onRemove={onRemove}
         getOrCreateTag={getOrCreateTag}
