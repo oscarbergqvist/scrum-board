@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import TagPicker from './TagPicker.jsx';
 import AssigneePicker from './AssigneePicker.jsx';
+import { useAutosizeTextarea } from '../hooks/useAutosizeTextarea.js';
 
 const STATUS_LABELS = {
   backlog: 'Backlog',
@@ -42,6 +43,11 @@ export default function BacklogItemCard({
     if (!editingDescription) setDescriptionDraft(item.description ?? '');
   }, [item.description, editingDescription]);
 
+  const titleRef = useRef(null);
+  const descriptionRef = useRef(null);
+  useAutosizeTextarea(titleRef, titleDraft, [collapsed]);
+  useAutosizeTextarea(descriptionRef, descriptionDraft, [collapsed]);
+
   const commitTitle = () => {
     setEditingTitle(false);
     const trimmed = titleDraft.trim();
@@ -74,23 +80,25 @@ export default function BacklogItemCard({
         {collapsed ? (
           <h3>{item.title}</h3>
         ) : (
-          <input
+          <textarea
+            ref={titleRef}
             className="card-title-input"
+            rows={1}
             value={titleDraft}
             onFocus={() => setEditingTitle(true)}
             onChange={(e) => setTitleDraft(e.target.value)}
             onBlur={commitTitle}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') e.currentTarget.blur();
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                e.currentTarget.blur();
+              }
               if (e.key === 'Escape') {
                 setTitleDraft(item.title);
                 e.currentTarget.blur();
               }
             }}
           />
-        )}
-        {collapsed && (
-          <span className={`status-badge status-${item.status}`}>{STATUS_LABELS[item.status]}</span>
         )}
         <button className="icon-button" title="Delete item" onClick={() => onRemove(item.id)}>
           ×
@@ -99,23 +107,39 @@ export default function BacklogItemCard({
 
       {collapsed ? (
         <div className="card-summary">
-          {assignedMembers.map(({ member, capacity_percent }) => (
-            <span key={member.id} className="summary-chip">
-              <span className="dot" style={{ background: member.color }} />
-              {member.name}
-              {isInProgress && capacity_percent != null && ` (${capacity_percent}%)`}
-            </span>
-          ))}
-          {milestone && <span className="summary-chip">Milestone: {milestone.name}</span>}
-          {tags.map((tag) => (
-            <span key={tag.id} className="tag-chip">
-              {tag.name}
-            </span>
-          ))}
+          <div className="summary-row">
+            <span className={`status-badge status-${item.status}`}>{STATUS_LABELS[item.status]}</span>
+          </div>
+          {assignedMembers.length > 0 && (
+            <div className="summary-row">
+              {assignedMembers.map(({ member, capacity_percent }) => (
+                <span key={member.id} className="summary-chip">
+                  <span className="dot" style={{ background: member.color }} />
+                  {member.name}
+                  {isInProgress && capacity_percent != null && ` (${capacity_percent}%)`}
+                </span>
+              ))}
+            </div>
+          )}
+          {milestone && (
+            <div className="summary-row">
+              <span className="milestone-chip">{milestone.name}</span>
+            </div>
+          )}
+          {tags.length > 0 && (
+            <div className="summary-row">
+              {tags.map((tag) => (
+                <span key={tag.id} className="tag-chip">
+                  {tag.name}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       ) : (
         <>
           <textarea
+            ref={descriptionRef}
             className="card-description-input"
             placeholder="Add a description..."
             value={descriptionDraft}
