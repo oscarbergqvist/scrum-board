@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { api } from './api/client.js';
 import { useCollection } from './hooks/useCollection.js';
 import { useCurrentUser } from './hooks/useCurrentUser.js';
-import { VIEWS } from './lib/views.js';
+import { TABS } from './lib/tabs.js';
+import { EMPTY_FILTERS, itemMatchesFilters } from './lib/filters.js';
 import Header from './components/Header.jsx';
 import BacklogItemForm from './components/BacklogItemForm.jsx';
 import TeamMemberManager from './components/TeamMemberManager.jsx';
 import MilestoneManager from './components/MilestoneManager.jsx';
 import TagManager from './components/TagManager.jsx';
-import TagFilterBar from './components/TagFilterBar.jsx';
+import FilterBar from './components/FilterBar.jsx';
 
 export default function App() {
   const teamMembers = useCollection(api.teamMembers);
@@ -16,13 +17,14 @@ export default function App() {
   const milestones = useCollection(api.milestones);
   const tags = useCollection(api.tags);
   const [currentUserId, setCurrentUserId] = useCurrentUser();
-  const [activeView, setActiveView] = useState(VIEWS[0].id);
+  const [activeTab, setActiveTab] = useState(TABS[0].id);
+  const [groupMode, setGroupMode] = useState('none');
   const [activeModal, setActiveModal] = useState(null); // 'team' | 'milestones' | 'tags' | null
-  const [activeTagIds, setActiveTagIds] = useState([]);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   // Items are collapsed by default; this tracks which ones are expanded.
   const [expandedItemIds, setExpandedItemIds] = useState(new Set());
 
-  const ActiveViewComponent = VIEWS.find((v) => v.id === activeView)?.component ?? VIEWS[0].component;
+  const ActiveTabComponent = TABS.find((t) => t.id === activeTab)?.component ?? TABS[0].component;
 
   const getOrCreateTag = async (name) => tags.create({ name });
 
@@ -41,10 +43,7 @@ export default function App() {
   const collapseAll = () => setExpandedItemIds(new Set());
   const expandAll = () => setExpandedItemIds(new Set(backlogItems.items.map((item) => item.id)));
 
-  const visibleItems =
-    activeTagIds.length === 0
-      ? backlogItems.items
-      : backlogItems.items.filter((item) => activeTagIds.every((id) => item.tag_ids.includes(id)));
+  const visibleItems = backlogItems.items.filter((item) => itemMatchesFilters(item, filters));
 
   return (
     <div className="app">
@@ -52,8 +51,8 @@ export default function App() {
         members={teamMembers.items}
         currentUserId={currentUserId}
         onChangeCurrentUser={setCurrentUserId}
-        activeView={activeView}
-        onChangeView={setActiveView}
+        activeTab={activeTab}
+        onChangeTab={setActiveTab}
         onManageTeam={() => setActiveModal('team')}
         onManageMilestones={() => setActiveModal('milestones')}
         onManageTags={() => setActiveModal('tags')}
@@ -70,25 +69,47 @@ export default function App() {
         />
 
         <div className="view-toolbar">
-          <TagFilterBar allTags={tags.items} activeTagIds={activeTagIds} onChange={setActiveTagIds} />
-          <div className="collapse-controls">
-            <button type="button" className="link-button" onClick={collapseAll}>
-              Collapse all
-            </button>
-            <button type="button" className="link-button" onClick={expandAll}>
-              Expand all
-            </button>
-          </div>
+          <FilterBar
+            members={teamMembers.items}
+            milestones={milestones.items}
+            allTags={tags.items}
+            filters={filters}
+            onChange={setFilters}
+          />
+          {activeTab === 'board' && (
+            <select
+              className="toolbar-select"
+              value={groupMode}
+              onChange={(e) => setGroupMode(e.target.value)}
+            >
+              <option value="none">No grouping (List)</option>
+              <option value="status">Group by Status</option>
+              <option value="assignee">Group by Assignee</option>
+              <option value="milestone">Group by Milestone</option>
+              <option value="tag">Group by Tag</option>
+            </select>
+          )}
+          {activeTab === 'board' && (
+            <div className="collapse-controls">
+              <button type="button" className="link-button" onClick={collapseAll}>
+                Collapse all
+              </button>
+              <button type="button" className="link-button" onClick={expandAll}>
+                Expand all
+              </button>
+            </div>
+          )}
         </div>
 
         {backlogItems.error && <p className="error">{backlogItems.error}</p>}
 
         {!backlogItems.loading && (
-          <ActiveViewComponent
+          <ActiveTabComponent
             items={visibleItems}
             members={teamMembers.items}
             milestones={milestones.items}
             allTags={tags.items}
+            groupMode={groupMode}
             expandedItemIds={expandedItemIds}
             onToggleCollapse={toggleItemCollapse}
             onUpdate={backlogItems.update}

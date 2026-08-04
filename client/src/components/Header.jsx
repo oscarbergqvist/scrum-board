@@ -1,12 +1,12 @@
 import WhoAmI from './WhoAmI.jsx';
-import { VIEWS } from '../lib/views.js';
+import { TABS } from '../lib/tabs.js';
 
 export default function Header({
   members,
   currentUserId,
   onChangeCurrentUser,
-  activeView,
-  onChangeView,
+  activeTab,
+  onChangeTab,
   onManageTeam,
   onManageMilestones,
   onManageTags,
@@ -15,13 +15,13 @@ export default function Header({
     <header className="app-header">
       <h1>Scrum Board</h1>
       <nav className="view-tabs">
-        {VIEWS.map((view) => (
+        {TABS.map((tab) => (
           <button
-            key={view.id}
-            className={view.id === activeView ? 'active' : ''}
-            onClick={() => onChangeView(view.id)}
+            key={tab.id}
+            className={tab.id === activeTab ? 'active' : ''}
+            onClick={() => onChangeTab(tab.id)}
           >
-            {view.label}
+            {tab.label}
           </button>
         ))}
       </nav>

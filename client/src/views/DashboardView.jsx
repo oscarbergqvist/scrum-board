@@ -5,7 +5,7 @@ import { inProgressCapacityEntries, sumCapacity } from '../lib/capacity.js';
 // those. The distribution bar shows the team total and how it's spread
 // across items together; "By team member" rolls each person's assigned
 // percentages into a total, flagging anyone over 100%.
-export default function CapacityView({ items, members }) {
+export default function DashboardView({ items, members }) {
   const inProgressItems = items.filter((item) => item.status === 'in_progress');
 
   if (inProgressItems.length === 0) {

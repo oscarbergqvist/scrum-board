@@ -512,29 +512,41 @@ input, textarea, select {
   margin-left: auto;
 }
 
-.tag-filter-bar {
+.filter-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
 }
 
-.tag-filter-label {
+.filter-bar select,
+.toolbar-select {
   font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-right: 0.2rem;
+  padding: 0.3rem 0.6rem;
 }
 
 .filter-chip {
-  cursor: pointer;
-  border: 1px solid var(--border);
-  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(58, 134, 255, 0.15);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.filter-chip-category {
   color: var(--text-muted);
 }
 
-.filter-chip.active {
-  background: var(--accent);
-  color: white;
+.filter-chip button {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
+  font-size: 0.9rem;
+  line-height: 1;
 }
 
 .link-button {
@@ -546,38 +558,10 @@ input, textarea, select {
   font-size: 0.8rem;
 }
 
-.timeline-view {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.timeline-section {
-  border-left: 3px solid var(--accent);
-  padding-left: 1rem;
-}
-
-.timeline-heading {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  margin-bottom: 0.6rem;
-}
-
-.timeline-heading h3 {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.timeline-date {
+.column-sublabel {
   font-size: 0.85rem;
+  font-weight: 400;
   color: var(--text-muted);
-}
-
-.timeline-items {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
 }
 
 .assignee-picker {
