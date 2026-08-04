@@ -70,6 +70,34 @@ Network: http://192.168.1.23:4000
 Share the `Network` URL with your team. Make sure your firewall allows
 inbound connections on that port for your local network.
 
+## Running it with Docker
+
+No Node.js install needed on the host — just [Docker](https://www.docker.com/).
+
+```bash
+docker compose up -d --build
+```
+
+This builds the client, then runs the server as a single container on port
+4000, with `server/data/` bind-mounted from the host so the SQLite database
+persists across container restarts/rebuilds. Same URLs as above apply:
+
+```
+http://localhost:4000
+http://<your-lan-ip>:4000
+```
+
+Useful commands:
+
+```bash
+docker compose logs -f      # follow server logs
+docker compose down         # stop and remove the container
+```
+
+To change the port, edit the `ports` mapping in `docker-compose.yml` (e.g.
+`"8080:4000"` to serve on 8080 while the app still listens on 4000
+internally).
+
 ## Notes
 
 - There's no login — team members pick their name from a list ("You are:")
