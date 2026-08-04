@@ -59,14 +59,16 @@ export default function App() {
       />
 
       <main className="app-main">
-        <BacklogItemForm
-          members={teamMembers.items}
-          milestones={milestones.items}
-          allTags={tags.items}
-          defaultAssigneeId={currentUserId}
-          onCreate={backlogItems.create}
-          getOrCreateTag={getOrCreateTag}
-        />
+        {activeTab === 'board' && (
+          <BacklogItemForm
+            members={teamMembers.items}
+            milestones={milestones.items}
+            allTags={tags.items}
+            defaultAssigneeId={currentUserId}
+            onCreate={backlogItems.create}
+            getOrCreateTag={getOrCreateTag}
+          />
+        )}
 
         <div className="view-toolbar">
           <FilterBar
