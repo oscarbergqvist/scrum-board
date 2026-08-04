@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import TagPicker from './TagPicker.jsx';
 import AssigneePicker from './AssigneePicker.jsx';
 import { useAutosizeTextarea } from '../hooks/useAutosizeTextarea.js';
+import { milestoneColorVar } from '../lib/milestoneColors.js';
 
 const STATUS_LABELS = {
   backlog: 'Backlog',
@@ -117,10 +118,8 @@ export default function BacklogItemCard({
 
       {collapsed ? (
         <div className="card-summary">
-          {showField('status') && (
-            <div className="summary-row">
-              <span className={`status-badge status-${item.status}`}>{STATUS_LABELS[item.status]}</span>
-            </div>
+          {showField('description') && item.description && (
+            <p className="card-summary-description">{item.description}</p>
           )}
           {showField('assignees') && assignedMembers.length > 0 && (
             <div className="summary-row">
@@ -133,9 +132,19 @@ export default function BacklogItemCard({
               ))}
             </div>
           )}
-          {showField('milestone') && milestone && (
+          {(showField('status') || (showField('milestone') && milestone)) && (
             <div className="summary-row">
-              <span className="milestone-chip">{milestone.name}</span>
+              {showField('status') && (
+                <span className={`status-badge status-${item.status}`}>{STATUS_LABELS[item.status]}</span>
+              )}
+              {showField('milestone') && milestone && (
+                <span
+                  className="milestone-chip"
+                  style={{ '--milestone-color': `var(${milestoneColorVar(milestone.id, milestones)})` }}
+                >
+                  {milestone.name}
+                </span>
+              )}
             </div>
           )}
           {showField('tags') && tags.length > 0 && (

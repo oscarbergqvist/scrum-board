@@ -1,6 +1,7 @@
 const FIELD_OPTIONS = [
-  { key: 'status', label: 'Status' },
+  { key: 'description', label: 'Description' },
   { key: 'assignees', label: 'Assignees' },
+  { key: 'status', label: 'Status' },
   { key: 'milestone', label: 'Milestone' },
   { key: 'tags', label: 'Tags' },
 ];
