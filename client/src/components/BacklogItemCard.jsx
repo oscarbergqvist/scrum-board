@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import TagPicker from './TagPicker.jsx';
 import AssigneePicker from './AssigneePicker.jsx';
 
@@ -26,6 +27,39 @@ export default function BacklogItemCard({
     .filter((a) => a.member);
   const tags = item.tag_ids.map((id) => allTags.find((t) => t.id === id)).filter(Boolean);
 
+  // Local drafts so typing doesn't fire a request per keystroke or get
+  // clobbered by the collection's periodic refetch — committed on blur, and
+  // only resynced from the item while the field isn't focused.
+  const [titleDraft, setTitleDraft] = useState(item.title);
+  const [editingTitle, setEditingTitle] = useState(false);
+  useEffect(() => {
+    if (!editingTitle) setTitleDraft(item.title);
+  }, [item.title, editingTitle]);
+
+  const [descriptionDraft, setDescriptionDraft] = useState(item.description ?? '');
+  const [editingDescription, setEditingDescription] = useState(false);
+  useEffect(() => {
+    if (!editingDescription) setDescriptionDraft(item.description ?? '');
+  }, [item.description, editingDescription]);
+
+  const commitTitle = () => {
+    setEditingTitle(false);
+    const trimmed = titleDraft.trim();
+    if (trimmed && trimmed !== item.title) {
+      onUpdate(item.id, { title: trimmed });
+    } else {
+      setTitleDraft(item.title);
+    }
+  };
+
+  const commitDescription = () => {
+    setEditingDescription(false);
+    const trimmed = descriptionDraft.trim();
+    if (trimmed !== (item.description ?? '')) {
+      onUpdate(item.id, { description: trimmed || null });
+    }
+  };
+
   return (
     <div className="card">
       <div className="card-header">
@@ -37,7 +71,24 @@ export default function BacklogItemCard({
         >
           {collapsed ? '▸' : '▾'}
         </button>
-        <h3>{item.title}</h3>
+        {collapsed ? (
+          <h3>{item.title}</h3>
+        ) : (
+          <input
+            className="card-title-input"
+            value={titleDraft}
+            onFocus={() => setEditingTitle(true)}
+            onChange={(e) => setTitleDraft(e.target.value)}
+            onBlur={commitTitle}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.currentTarget.blur();
+              if (e.key === 'Escape') {
+                setTitleDraft(item.title);
+                e.currentTarget.blur();
+              }
+            }}
+          />
+        )}
         {collapsed && (
           <span className={`status-badge status-${item.status}`}>{STATUS_LABELS[item.status]}</span>
         )}
@@ -64,7 +115,15 @@ export default function BacklogItemCard({
         </div>
       ) : (
         <>
-          {item.description && <p className="card-description">{item.description}</p>}
+          <textarea
+            className="card-description-input"
+            placeholder="Add a description..."
+            value={descriptionDraft}
+            rows={2}
+            onFocus={() => setEditingDescription(true)}
+            onChange={(e) => setDescriptionDraft(e.target.value)}
+            onBlur={commitDescription}
+          />
           <div className="card-controls">
             <select
               value={item.status}

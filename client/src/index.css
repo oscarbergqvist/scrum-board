@@ -211,24 +211,70 @@ input, textarea, select {
 
 .card-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
 }
 
 .card-header h3 {
   margin: 0;
+  padding: 0.2rem 0;
   font-size: 1rem;
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+}
+
+.card-title-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0.2rem 0.4rem;
+  margin: 0 -0.4rem;
+}
+
+.card-title-input:hover {
+  border-color: var(--border);
+}
+
+.card-title-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+.card-description-input {
+  width: 100%;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0.3rem 0.4rem;
+  margin: 0.4rem -0.4rem 0;
+}
+
+.card-description-input:hover {
+  border-color: var(--border);
+}
+
+.card-description-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--bg);
 }
 
 .collapse-toggle {
   flex-shrink: 0;
   font-size: 0.75rem;
   width: 1.2rem;
+  margin-top: 0.2rem;
 }
 
 .status-badge {
