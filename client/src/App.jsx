@@ -10,6 +10,9 @@ import TeamMemberManager from './components/TeamMemberManager.jsx';
 import MilestoneManager from './components/MilestoneManager.jsx';
 import TagManager from './components/TagManager.jsx';
 import FilterBar from './components/FilterBar.jsx';
+import FieldVisibilityToggle from './components/FieldVisibilityToggle.jsx';
+
+const ALL_FIELDS = ['status', 'assignees', 'milestone', 'tags'];
 
 export default function App() {
   const teamMembers = useCollection(api.teamMembers);
@@ -23,6 +26,7 @@ export default function App() {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   // Items are collapsed by default; this tracks which ones are expanded.
   const [expandedItemIds, setExpandedItemIds] = useState(new Set());
+  const [visibleFields, setVisibleFields] = useState(ALL_FIELDS);
 
   const ActiveTabComponent = TABS.find((t) => t.id === activeTab)?.component ?? TABS[0].component;
 
@@ -92,6 +96,9 @@ export default function App() {
             </select>
           )}
           {activeTab === 'board' && (
+            <FieldVisibilityToggle visibleFields={visibleFields} onChange={setVisibleFields} />
+          )}
+          {activeTab === 'board' && (
             <div className="collapse-controls">
               <button type="button" className="link-button" onClick={collapseAll}>
                 Collapse all
@@ -114,6 +121,7 @@ export default function App() {
             groupMode={groupMode}
             expandedItemIds={expandedItemIds}
             onToggleCollapse={toggleItemCollapse}
+            visibleFields={visibleFields}
             onUpdate={backlogItems.update}
             onRemove={backlogItems.remove}
             getOrCreateTag={getOrCreateTag}

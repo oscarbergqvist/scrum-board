@@ -17,6 +17,7 @@ export default function BacklogItemCard({
   allTags,
   collapsed,
   onToggleCollapse,
+  visibleFields,
   onUpdate,
   onRemove,
   getOrCreateTag,
@@ -27,6 +28,7 @@ export default function BacklogItemCard({
     .map((a) => ({ capacity_percent: a.capacity_percent, member: members.find((m) => m.id === a.team_member_id) }))
     .filter((a) => a.member);
   const tags = item.tag_ids.map((id) => allTags.find((t) => t.id === id)).filter(Boolean);
+  const showField = (key) => visibleFields.includes(key);
 
   // Local drafts so typing doesn't fire a request per keystroke or get
   // clobbered by the collection's periodic refetch — committed on blur, and
@@ -68,18 +70,18 @@ export default function BacklogItemCard({
 
   return (
     <div className="card">
-      <div className="card-header">
+      {collapsed ? (
+        // The whole row is the expand target — no dedicated toggle icon
+        // eating into the title's width.
         <button
           type="button"
-          className="icon-button collapse-toggle"
+          className="card-header"
           onClick={() => onToggleCollapse(item.id)}
-          title={collapsed ? 'Expand' : 'Collapse'}
         >
-          {collapsed ? '▸' : '▾'}
-        </button>
-        {collapsed ? (
           <h3>{item.title}</h3>
-        ) : (
+        </button>
+      ) : (
+        <div className="card-header">
           <textarea
             ref={titleRef}
             className="card-title-input"
@@ -99,18 +101,28 @@ export default function BacklogItemCard({
               }
             }}
           />
-        )}
-        <button className="icon-button" title="Delete item" onClick={() => onRemove(item.id)}>
-          ×
-        </button>
-      </div>
+          <button
+            type="button"
+            className="icon-button collapse-toggle"
+            title="Collapse"
+            onClick={() => onToggleCollapse(item.id)}
+          >
+            ▾
+          </button>
+          <button className="icon-button" title="Delete item" onClick={() => onRemove(item.id)}>
+            ×
+          </button>
+        </div>
+      )}
 
       {collapsed ? (
         <div className="card-summary">
-          <div className="summary-row">
-            <span className={`status-badge status-${item.status}`}>{STATUS_LABELS[item.status]}</span>
-          </div>
-          {assignedMembers.length > 0 && (
+          {showField('status') && (
+            <div className="summary-row">
+              <span className={`status-badge status-${item.status}`}>{STATUS_LABELS[item.status]}</span>
+            </div>
+          )}
+          {showField('assignees') && assignedMembers.length > 0 && (
             <div className="summary-row">
               {assignedMembers.map(({ member, capacity_percent }) => (
                 <span key={member.id} className="summary-chip">
@@ -121,12 +133,12 @@ export default function BacklogItemCard({
               ))}
             </div>
           )}
-          {milestone && (
+          {showField('milestone') && milestone && (
             <div className="summary-row">
               <span className="milestone-chip">{milestone.name}</span>
             </div>
           )}
-          {tags.length > 0 && (
+          {showField('tags') && tags.length > 0 && (
             <div className="summary-row">
               {tags.map((tag) => (
                 <span key={tag.id} className="tag-chip">

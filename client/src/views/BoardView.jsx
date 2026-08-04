@@ -75,6 +75,7 @@ export default function BoardView({
   groupMode,
   expandedItemIds,
   onToggleCollapse,
+  visibleFields,
   onUpdate,
   onRemove,
   getOrCreateTag,
@@ -88,6 +89,7 @@ export default function BoardView({
       allTags={allTags}
       collapsed={!expandedItemIds.has(item.id)}
       onToggleCollapse={onToggleCollapse}
+      visibleFields={visibleFields}
       onUpdate={onUpdate}
       onRemove={onRemove}
       getOrCreateTag={getOrCreateTag}
