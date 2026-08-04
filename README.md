@@ -105,3 +105,7 @@ internally).
   the team member list via "Manage team" in the header.
 - Multiple people editing at once is supported at the data level (SQLite),
   and the UI polls every few seconds to pick up others' changes.
+
+## License
+
+[MIT](LICENSE)
