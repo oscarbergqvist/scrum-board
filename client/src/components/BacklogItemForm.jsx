@@ -1,21 +1,14 @@
 import { useState } from 'react';
 import TagPicker from './TagPicker.jsx';
 import AssigneePicker from './AssigneePicker.jsx';
+import { STATUS_LABELS } from './BacklogItemCard.jsx';
 
-export default function BacklogItemForm({
-  members,
-  milestones,
-  allTags,
-  defaultAssigneeId,
-  onCreate,
-  getOrCreateTag,
-}) {
+export default function BacklogItemForm({ members, milestones, allTags, onCreate, getOrCreateTag }) {
   const [expanded, setExpanded] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [assignees, setAssignees] = useState(
-    defaultAssigneeId ? [{ team_member_id: defaultAssigneeId, capacity_percent: null }] : []
-  );
+  const [assignees, setAssignees] = useState([]);
+  const [status, setStatus] = useState('backlog');
   const [milestoneId, setMilestoneId] = useState('');
   const [tagIds, setTagIds] = useState([]);
   const [submitting, setSubmitting] = useState(false);
@@ -29,11 +22,13 @@ export default function BacklogItemForm({
         title: title.trim(),
         description: description.trim() || null,
         assignees,
+        status,
         milestone_id: milestoneId ? Number(milestoneId) : null,
         tag_ids: tagIds,
       });
       setTitle('');
       setDescription('');
+      setStatus('backlog');
       setMilestoneId('');
       setTagIds([]);
     } finally {
@@ -88,6 +83,13 @@ export default function BacklogItemForm({
         showCapacity={false}
       />
       <div className="item-form-row">
+        <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          {Object.entries(STATUS_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
         <select value={milestoneId} onChange={(e) => setMilestoneId(e.target.value)}>
           <option value="">No milestone</option>
           {milestones.map((m) => (

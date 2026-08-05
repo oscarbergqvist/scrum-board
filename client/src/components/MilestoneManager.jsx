@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatDate } from '../lib/date.js';
+import { milestoneColorVar } from '../lib/milestoneColors.js';
 
 export default function MilestoneManager({ milestones, onCreate, onRemove, onClose }) {
   const [name, setName] = useState('');
@@ -32,6 +33,10 @@ export default function MilestoneManager({ milestones, onCreate, onRemove, onClo
         <ul className="member-list">
           {milestones.map((m) => (
             <li key={m.id}>
+              <span
+                className="dot"
+                style={{ background: `var(${milestoneColorVar(m.id, milestones)})` }}
+              />
               <div className="member-info">
                 <div>{m.name}</div>
                 <div className="member-email">{formatDate(m.delivery_date)}</div>

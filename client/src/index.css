@@ -115,14 +115,6 @@ input, textarea, select {
   gap: 1rem;
 }
 
-.who-am-i {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-}
-
 .app-main {
   padding: 1.5rem;
   max-width: 1200px;
@@ -168,6 +160,7 @@ input, textarea, select {
 
 .item-form-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: space-between;
 }

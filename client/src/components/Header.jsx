@@ -1,16 +1,6 @@
-import WhoAmI from './WhoAmI.jsx';
 import { TABS } from '../lib/tabs.js';
 
-export default function Header({
-  members,
-  currentUserId,
-  onChangeCurrentUser,
-  activeTab,
-  onChangeTab,
-  onManageTeam,
-  onManageMilestones,
-  onManageTags,
-}) {
+export default function Header({ activeTab, onChangeTab, onManageTeam, onManageMilestones, onManageTags }) {
   return (
     <header className="app-header">
       <h1>Scrum Board</h1>
@@ -26,7 +16,6 @@ export default function Header({
         ))}
       </nav>
       <div className="header-right">
-        <WhoAmI members={members} currentUserId={currentUserId} onChange={onChangeCurrentUser} />
         <button onClick={onManageTeam}>Team</button>
         <button onClick={onManageMilestones}>Milestones</button>
         <button onClick={onManageTags}>Tags</button>

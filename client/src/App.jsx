@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { api } from './api/client.js';
 import { useCollection } from './hooks/useCollection.js';
-import { useCurrentUser } from './hooks/useCurrentUser.js';
 import { TABS } from './lib/tabs.js';
 import { EMPTY_FILTERS, itemMatchesFilters } from './lib/filters.js';
 import Header from './components/Header.jsx';
@@ -19,7 +18,6 @@ export default function App() {
   const backlogItems = useCollection(api.backlogItems);
   const milestones = useCollection(api.milestones);
   const tags = useCollection(api.tags);
-  const [currentUserId, setCurrentUserId] = useCurrentUser();
   const [activeTab, setActiveTab] = useState(TABS[0].id);
   const [groupMode, setGroupMode] = useState('none');
   const [activeModal, setActiveModal] = useState(null); // 'team' | 'milestones' | 'tags' | null
@@ -47,14 +45,16 @@ export default function App() {
   const collapseAll = () => setExpandedItemIds(new Set());
   const expandAll = () => setExpandedItemIds(new Set(backlogItems.items.map((item) => item.id)));
 
-  const visibleItems = backlogItems.items.filter((item) => itemMatchesFilters(item, filters));
+  // Filters only apply to the Board tab — Dashboard always reflects the
+  // whole team's current in-progress capacity, not a filtered slice of it.
+  const visibleItems =
+    activeTab === 'board'
+      ? backlogItems.items.filter((item) => itemMatchesFilters(item, filters))
+      : backlogItems.items;
 
   return (
     <div className="app">
       <Header
-        members={teamMembers.items}
-        currentUserId={currentUserId}
-        onChangeCurrentUser={setCurrentUserId}
         activeTab={activeTab}
         onChangeTab={setActiveTab}
         onManageTeam={() => setActiveModal('team')}
@@ -68,21 +68,20 @@ export default function App() {
             members={teamMembers.items}
             milestones={milestones.items}
             allTags={tags.items}
-            defaultAssigneeId={currentUserId}
             onCreate={backlogItems.create}
             getOrCreateTag={getOrCreateTag}
           />
         )}
 
-        <div className="view-toolbar">
-          <FilterBar
-            members={teamMembers.items}
-            milestones={milestones.items}
-            allTags={tags.items}
-            filters={filters}
-            onChange={setFilters}
-          />
-          {activeTab === 'board' && (
+        {activeTab === 'board' && (
+          <div className="view-toolbar">
+            <FilterBar
+              members={teamMembers.items}
+              milestones={milestones.items}
+              allTags={tags.items}
+              filters={filters}
+              onChange={setFilters}
+            />
             <select
               className="toolbar-select"
               value={groupMode}
@@ -94,11 +93,7 @@ export default function App() {
               <option value="milestone">Group by Milestone</option>
               <option value="tag">Group by Tag</option>
             </select>
-          )}
-          {activeTab === 'board' && (
             <FieldVisibilityToggle visibleFields={visibleFields} onChange={setVisibleFields} />
-          )}
-          {activeTab === 'board' && (
             <div className="collapse-controls">
               <button type="button" className="link-button" onClick={collapseAll}>
                 Collapse all
@@ -107,8 +102,8 @@ export default function App() {
                 Expand all
               </button>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {backlogItems.error && <p className="error">{backlogItems.error}</p>}
 
