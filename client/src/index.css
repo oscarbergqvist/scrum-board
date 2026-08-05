@@ -559,7 +559,7 @@ button.card-header:hover {
 
 .filter-bar select,
 .toolbar-select {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   padding: 0.3rem 0.6rem;
 }
 
@@ -571,7 +571,7 @@ button.card-header:hover {
 }
 
 .field-toggle-label {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 
