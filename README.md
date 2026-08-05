@@ -9,6 +9,26 @@ machine runs the app; everyone else on the LAN opens it in a browser.
 - **Data**: a single `server/data/scrum.db` file. Back it up by copying that
   file.
 
+## Features
+
+- Backlog items with a title, description, status (Backlog/To&nbsp;Do/In&nbsp;Progress/Done),
+  milestone, multiple assignees, and tags.
+- Multiple assignees per item, each with an optional capacity percentage —
+  only meaningful (and only editable) while an item is In Progress.
+- **Board** tab: the backlog as a flat list, or grouped by status, assignee,
+  milestone, or tag via the "Group by" selector. Each item can be collapsed
+  to a compact summary or expanded for full editing; a "Show" toggle
+  controls which fields (description/assignees/status/milestone/tags) the
+  collapsed summary displays.
+- **Dashboard** tab: team capacity — a distribution bar showing how
+  in-progress work is spread across items, plus each person's total
+  allocated percentage (flagged if over 100%).
+- A generic filter bar (status/assignee/milestone/tag) that narrows both
+  tabs at once — options within one category are OR'd together, different
+  categories are AND'd.
+- Team members, milestones, and tags each have their own management modal
+  ("Team" / "Milestones" / "Tags" in the header).
+
 ## Project layout
 
 ```
@@ -16,20 +36,23 @@ server/   Express API + SQLite database + migrations
 client/   React frontend
 ```
 
-The API is intentionally "dumb": it stores and returns backlog items and
-team members as plain records. All grouping/layout logic (list, board,
-by-assignee, and future views like calendar or by-milestone) lives in the
-frontend under `client/src/views/`, registered in `client/src/lib/views.js`.
-Adding a new view is:
+The API is intentionally "dumb": it stores and returns backlog items, team
+members, milestones, and tags as plain records. All grouping/layout logic
+lives in the frontend. There are two top-level tabs, registered in
+`client/src/lib/tabs.js`:
 
-1. If it needs new data (e.g. a due date or milestone), add a column via a
-   new file in `server/src/migrations/` (e.g. `002_add_due_date.sql`) —
-   migrations run automatically on server start.
-2. Add a new component in `client/src/views/`.
-3. Register it in `client/src/lib/views.js`.
+- **Board** (`client/src/views/BoardView.jsx`) — the flat list, or grouped
+  by status/assignee/milestone/tag depending on the "Group by" selector.
+- **Dashboard** (`client/src/views/DashboardView.jsx`) — the capacity view.
 
-Existing views can reuse `client/src/lib/groupBy.js` for grouping by any
-field.
+To add a new way of grouping the Board tab:
+
+1. If it needs new data (e.g. a due date), add a migration in
+   `server/src/migrations/` (e.g. `005_add_due_date.sql`) — migrations run
+   automatically on server start.
+2. Add a case for it in `BoardView.jsx`'s column-building logic — reuse
+   `client/src/lib/groupBy.js` for the actual grouping.
+3. Add the option to the "Group by" `<select>` in `App.jsx`.
 
 ## First-time setup
 
@@ -100,9 +123,9 @@ internally).
 
 ## Notes
 
-- There's no login — team members pick their name from a list ("You are:")
-  which is just remembered in that browser, for attribution/defaults. Manage
-  the team member list via "Manage team" in the header.
+- There's no login and no per-user identity — anyone on the LAN can view and
+  edit anything. The team member list (managed via "Team" in the header) is
+  just a set of assignable people, not accounts.
 - Multiple people editing at once is supported at the data level (SQLite),
   and the UI polls every few seconds to pick up others' changes.
 
