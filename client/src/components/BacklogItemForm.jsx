@@ -59,12 +59,14 @@ export default function BacklogItemForm({ members, milestones, allTags, onCreate
       </div>
       <input
         type="text"
+        className="item-form-title"
         placeholder="New backlog item title"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         required
       />
       <textarea
+        className="item-form-description"
         placeholder="Description (optional)"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
