@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CHART_TYPES, DIMENSIONS, METRICS } from '../lib/pivot.js';
+import { CHART_TYPES, DIMENSIONS, METRICS, PROGRESS_DIMENSIONS } from '../lib/pivot.js';
 import { EMPTY_FILTERS } from '../lib/filters.js';
 import FilterBar from './FilterBar.jsx';
 
@@ -7,11 +7,14 @@ import FilterBar from './FilterBar.jsx';
 // allocation metric is chosen — that combination always forces
 // status=in-progress (allocation only ever exists on in-progress items),
 // so letting the user also pick a status filter here would just be
-// silently overridden.
+// silently overridden. It's excluded for the progress chart type for a
+// different reason: progress *is* derived from status (done vs not), so
+// grouping or filtering by it there would be circular.
 const FILTER_CATEGORIES_BY_METRIC = {
   count: ['status', 'assignee', 'milestone', 'tag'],
   allocation: ['assignee', 'milestone', 'tag'],
 };
+const PROGRESS_FILTER_CATEGORIES = ['assignee', 'milestone', 'tag'];
 
 export default function AddWidgetForm({ members, milestones, allTags, onAdd }) {
   const [expanded, setExpanded] = useState(false);
@@ -19,6 +22,18 @@ export default function AddWidgetForm({ members, milestones, allTags, onAdd }) {
   const [dimension, setDimension] = useState(DIMENSIONS[0].id);
   const [metric, setMetric] = useState(METRICS[0].id);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+
+  const isProgress = chartType === 'progress';
+  const dimensionOptions = isProgress ? PROGRESS_DIMENSIONS : DIMENSIONS;
+  const filterCategories = isProgress ? PROGRESS_FILTER_CATEGORIES : FILTER_CATEGORIES_BY_METRIC[metric];
+
+  const handleChartTypeChange = (value) => {
+    setChartType(value);
+    if (value === 'progress') {
+      if (dimension === 'status') setDimension(PROGRESS_DIMENSIONS[0].id);
+      setFilters((prev) => ({ ...prev, status: [] }));
+    }
+  };
 
   const handleMetricChange = (value) => {
     setMetric(value);
@@ -29,8 +44,9 @@ export default function AddWidgetForm({ members, milestones, allTags, onAdd }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const finalFilters = metric === 'allocation' ? { ...filters, status: ['in_progress'] } : filters;
-    onAdd({ chartType, dimension, metric, filters: finalFilters });
+    const finalFilters = !isProgress && metric === 'allocation' ? { ...filters, status: ['in_progress'] } : filters;
+    const config = isProgress ? { chartType, dimension, filters: finalFilters } : { chartType, dimension, metric, filters: finalFilters };
+    onAdd(config);
     setExpanded(false);
     setFilters(EMPTY_FILTERS);
   };
@@ -52,7 +68,7 @@ export default function AddWidgetForm({ members, milestones, allTags, onAdd }) {
         </button>
       </div>
       <div className="item-form-row">
-        <select value={chartType} onChange={(e) => setChartType(e.target.value)}>
+        <select value={chartType} onChange={(e) => handleChartTypeChange(e.target.value)}>
           {CHART_TYPES.map((c) => (
             <option key={c.id} value={c.id}>
               {c.label}
@@ -60,19 +76,21 @@ export default function AddWidgetForm({ members, milestones, allTags, onAdd }) {
           ))}
         </select>
         <select value={dimension} onChange={(e) => setDimension(e.target.value)}>
-          {DIMENSIONS.map((d) => (
+          {dimensionOptions.map((d) => (
             <option key={d.id} value={d.id}>
               Group by {d.label}
             </option>
           ))}
         </select>
-        <select value={metric} onChange={(e) => handleMetricChange(e.target.value)}>
-          {METRICS.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.label}
-            </option>
-          ))}
-        </select>
+        {!isProgress && (
+          <select value={metric} onChange={(e) => handleMetricChange(e.target.value)}>
+            {METRICS.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
       <FilterBar
         members={members}
@@ -80,10 +98,15 @@ export default function AddWidgetForm({ members, milestones, allTags, onAdd }) {
         allTags={allTags}
         filters={filters}
         onChange={setFilters}
-        categories={FILTER_CATEGORIES_BY_METRIC[metric]}
+        categories={filterCategories}
       />
-      {metric === 'allocation' && (
+      {!isProgress && metric === 'allocation' && (
         <p className="widget-form-hint">"Status: In Progress" is applied automatically for this metric.</p>
+      )}
+      {isProgress && (
+        <p className="widget-form-hint">
+          Progress is based on Done status, so it can't also be grouped or filtered by status.
+        </p>
       )}
       <div className="item-form-row">
         <button type="submit">Add widget</button>

@@ -1,13 +1,39 @@
-import { computePivot, pivotSummary, widgetTitle } from '../lib/pivot.js';
+import { computePivot, computeProgress, pivotSummary, progressSummary, widgetTitle } from '../lib/pivot.js';
 import DistributionBar from './DistributionBar.jsx';
 import BarList from './BarList.jsx';
 import DonutChart from './DonutChart.jsx';
+import ProgressBarList from './ProgressBarList.jsx';
 
 // Owns a widget's full card content — title, the compact "total + filters"
 // summary line, and the chart body — so every chart type gets the same
 // header treatment for free instead of each one building its own.
 export default function PivotChart({ config, items, members, milestones, allTags }) {
   const { chartType, dimension, metric, filters } = config;
+
+  if (chartType === 'progress') {
+    const { segments, overallPct, overallTotal } = computeProgress({
+      items,
+      members,
+      milestones,
+      allTags,
+      dimension,
+      filters,
+    });
+    const summary = progressSummary({ overallPct, overallTotal, filters, members, milestones, allTags });
+
+    return (
+      <>
+        <div className="widget-card-title">
+          <h3>{widgetTitle(config)}</h3>
+          <p className="widget-card-summary">{summary}</p>
+        </div>
+        <div className="widget-card-body">
+          <ProgressBarList segments={segments} emptyMessage="No items match these filters." />
+        </div>
+      </>
+    );
+  }
+
   const { segments, total } = computePivot({ items, members, milestones, allTags, dimension, metric, filters });
   const valueSuffix = metric === 'allocation' ? '%' : '';
   const emptyMessage =
