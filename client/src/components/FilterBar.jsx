@@ -1,13 +1,15 @@
 import { STATUS_LABELS } from './BacklogItemCard.jsx';
 
-const CATEGORY_LABELS = {
+export const CATEGORY_LABELS = {
   status: 'Status',
   assignee: 'Assignee',
   milestone: 'Milestone',
   tag: 'Tag',
 };
 
-function labelFor(category, value, { members, milestones, allTags }) {
+export const ALL_FILTER_CATEGORIES = Object.keys(CATEGORY_LABELS);
+
+export function filterValueLabel(category, value, { members, milestones, allTags }) {
   switch (category) {
     case 'status':
       return STATUS_LABELS[value];
@@ -24,14 +26,17 @@ function labelFor(category, value, { members, milestones, allTags }) {
 
 // A single generic "+ Add filter..." select (grouped by category via native
 // optgroups) plus removable chips for whatever's active — extending this to
-// a new filterable field is just one more optgroup below.
-export default function FilterBar({ members, milestones, allTags, filters, onChange }) {
+// a new filterable field is just one more optgroup below. `categories`
+// narrows which optgroups/chips are offered, for callers (like the widget
+// builder) that force one category themselves and shouldn't let the user
+// also pick it here.
+export default function FilterBar({ members, milestones, allTags, filters, onChange, categories = ALL_FILTER_CATEGORIES }) {
   const ctx = { members, milestones, allTags };
 
   const activeChips = [];
-  for (const category of Object.keys(filters)) {
+  for (const category of categories) {
     for (const value of filters[category]) {
-      activeChips.push({ category, value, label: labelFor(category, value, ctx) });
+      activeChips.push({ category, value, label: filterValueLabel(category, value, ctx) });
     }
   }
 
@@ -57,44 +62,52 @@ export default function FilterBar({ members, milestones, allTags, filters, onCha
     <div className="filter-bar">
       <select value="" onChange={addFilter}>
         <option value="">+ Add filter...</option>
-        <optgroup label="Status">
-          {Object.entries(STATUS_LABELS)
-            .filter(([id]) => !isActive('status', id))
-            .map(([id, label]) => (
-              <option key={`status:${id}`} value={`status:${id}`}>
-                {label}
-              </option>
-            ))}
-        </optgroup>
-        <optgroup label="Assignee">
-          {!isActive('assignee', 'none') && <option value="assignee:none">Unassigned</option>}
-          {members
-            .filter((m) => !isActive('assignee', m.id))
-            .map((m) => (
-              <option key={`assignee:${m.id}`} value={`assignee:${m.id}`}>
-                {m.name}
-              </option>
-            ))}
-        </optgroup>
-        <optgroup label="Milestone">
-          {!isActive('milestone', 'none') && <option value="milestone:none">No milestone</option>}
-          {milestones
-            .filter((m) => !isActive('milestone', m.id))
-            .map((m) => (
-              <option key={`milestone:${m.id}`} value={`milestone:${m.id}`}>
-                {m.name}
-              </option>
-            ))}
-        </optgroup>
-        <optgroup label="Tag">
-          {allTags
-            .filter((t) => !isActive('tag', t.id))
-            .map((t) => (
-              <option key={`tag:${t.id}`} value={`tag:${t.id}`}>
-                {t.name}
-              </option>
-            ))}
-        </optgroup>
+        {categories.includes('status') && (
+          <optgroup label="Status">
+            {Object.entries(STATUS_LABELS)
+              .filter(([id]) => !isActive('status', id))
+              .map(([id, label]) => (
+                <option key={`status:${id}`} value={`status:${id}`}>
+                  {label}
+                </option>
+              ))}
+          </optgroup>
+        )}
+        {categories.includes('assignee') && (
+          <optgroup label="Assignee">
+            {!isActive('assignee', 'none') && <option value="assignee:none">Unassigned</option>}
+            {members
+              .filter((m) => !isActive('assignee', m.id))
+              .map((m) => (
+                <option key={`assignee:${m.id}`} value={`assignee:${m.id}`}>
+                  {m.name}
+                </option>
+              ))}
+          </optgroup>
+        )}
+        {categories.includes('milestone') && (
+          <optgroup label="Milestone">
+            {!isActive('milestone', 'none') && <option value="milestone:none">No milestone</option>}
+            {milestones
+              .filter((m) => !isActive('milestone', m.id))
+              .map((m) => (
+                <option key={`milestone:${m.id}`} value={`milestone:${m.id}`}>
+                  {m.name}
+                </option>
+              ))}
+          </optgroup>
+        )}
+        {categories.includes('tag') && (
+          <optgroup label="Tag">
+            {allTags
+              .filter((t) => !isActive('tag', t.id))
+              .map((t) => (
+                <option key={`tag:${t.id}`} value={`tag:${t.id}`}>
+                  {t.name}
+                </option>
+              ))}
+          </optgroup>
+        )}
       </select>
 
       {activeChips.map(({ category, value, label }) => (

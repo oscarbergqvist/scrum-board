@@ -1,50 +1,42 @@
-import CapacityDistributionBar from '../components/CapacityDistributionBar.jsx';
-import { inProgressCapacityEntries, sumCapacity } from '../lib/capacity.js';
+import AddWidgetForm from '../components/AddWidgetForm.jsx';
+import PivotChart from '../components/PivotChart.jsx';
+import { useLocalStorage } from '../hooks/useLocalStorage.js';
 
-// Capacity only exists on in-progress items, so this view filters down to
-// those. The distribution bar shows the team total and how it's spread
-// across items together; "By team member" rolls each person's assigned
-// percentages into a total, flagging anyone over 100%.
-export default function DashboardView({ items, members }) {
-  const inProgressItems = items.filter((item) => item.status === 'in_progress');
+// The dashboard has no fixed content of its own — it's a user-built grid
+// of pivot-chart widgets (chart type x group-by dimension x metric x
+// filters), persisted per-browser since the app has no accounts and is
+// shared over the LAN.
+export default function DashboardView({ items, members, milestones, allTags }) {
+  const [widgets, setWidgets] = useLocalStorage('scrum-board:dashboard-widgets', []);
 
-  if (inProgressItems.length === 0) {
-    return <p className="empty">No in-progress items yet.</p>;
-  }
+  const addWidget = (config) => {
+    const id = crypto.randomUUID();
+    setWidgets((prev) => [...prev, { id, ...config }]);
+  };
 
-  const memberAllocations = members
-    .map((member) => {
-      const entries = inProgressCapacityEntries(items, member.id);
-      return { member, entries, total: sumCapacity(entries) };
-    })
-    .filter((a) => a.entries.length > 0);
+  const removeWidget = (id) => {
+    setWidgets((prev) => prev.filter((w) => w.id !== id));
+  };
 
   return (
     <div className="capacity-view">
-      <CapacityDistributionBar items={inProgressItems} />
+      <AddWidgetForm members={members} milestones={milestones} allTags={allTags} onAdd={addWidget} />
 
-      <h2 className="view-section-heading">By team member</h2>
-      {memberAllocations.length === 0 ? (
-        <p className="empty">No one is assigned to in-progress items yet.</p>
+      {widgets.length === 0 ? (
+        <p className="empty">No widgets yet — add one above to build your dashboard.</p>
       ) : (
-        <div className="capacity-view-grid">
-          {memberAllocations.map(({ member, entries, total }) => (
-            <div key={member.id} className="capacity-card">
-              <div className="capacity-card-header">
-                <span className="dot" style={{ background: member.color }} />
-                <h3>{member.name}</h3>
-                <span className={`capacity-total ${total > 100 ? 'over' : ''}`}>{total}%</span>
-              </div>
-              <ul className="capacity-breakdown">
-                {entries.map(({ item, capacity }) => (
-                  <li key={item.id}>
-                    <span>{item.title}</span>
-                    <span className="capacity-value">
-                      {capacity == null ? 'not set' : `${capacity}%`}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+        <div className="widget-grid">
+          {widgets.map((widget) => (
+            <div key={widget.id} className="widget-card">
+              <button
+                type="button"
+                className="icon-button widget-remove"
+                title="Remove widget"
+                onClick={() => removeWidget(widget.id)}
+              >
+                ×
+              </button>
+              <PivotChart config={widget} items={items} members={members} milestones={milestones} allTags={allTags} />
             </div>
           ))}
         </div>
