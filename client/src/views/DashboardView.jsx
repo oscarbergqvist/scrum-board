@@ -12,6 +12,7 @@ import { DEFAULT_WIDGET_SPAN, WIDGET_SIZES } from '../lib/pivot.js';
 // the size toggle and the drag handle below.
 export default function DashboardView({ items, members, milestones, allTags }) {
   const [widgets, setWidgets] = useLocalStorage('scrum-board:dashboard-widgets', []);
+  const [showControls, setShowControls] = useLocalStorage('scrum-board:dashboard-show-controls', true);
   const [dragOverId, setDragOverId] = useState(null);
 
   const addWidget = (config) => {
@@ -44,6 +45,14 @@ export default function DashboardView({ items, members, milestones, allTags }) {
     <div className="capacity-view">
       <AddWidgetForm members={members} milestones={milestones} allTags={allTags} onAdd={addWidget} />
 
+      {widgets.length > 0 && (
+        <div className="widget-controls-toggle">
+          <button type="button" className="link-button" onClick={() => setShowControls((v) => !v)}>
+            {showControls ? 'Hide widget controls' : 'Show widget controls'}
+          </button>
+        </div>
+      )}
+
       {widgets.length === 0 ? (
         <p className="empty">No widgets yet — add one above to build your dashboard.</p>
       ) : (
@@ -64,37 +73,39 @@ export default function DashboardView({ items, members, milestones, allTags }) {
                 reorderWidgets(e.dataTransfer.getData('text/plain'), widget.id);
               }}
             >
-              <div className="widget-card-toolbar">
-                <span
-                  className="widget-drag-handle"
-                  draggable
-                  title="Drag to reorder"
-                  onDragStart={(e) => e.dataTransfer.setData('text/plain', widget.id)}
-                >
-                  ⠿
-                </span>
-                <div className="widget-size-toggle">
-                  {WIDGET_SIZES.map((size) => (
-                    <button
-                      key={size.id}
-                      type="button"
-                      className={`field-toggle ${(widget.span ?? DEFAULT_WIDGET_SPAN) === size.span ? 'active' : ''}`}
-                      title={`${size.id} widget`}
-                      onClick={() => resizeWidget(widget.id, size.span)}
-                    >
-                      {size.label}
-                    </button>
-                  ))}
+              {showControls && (
+                <div className="widget-card-toolbar">
+                  <span
+                    className="widget-drag-handle"
+                    draggable
+                    title="Drag to reorder"
+                    onDragStart={(e) => e.dataTransfer.setData('text/plain', widget.id)}
+                  >
+                    ⠿
+                  </span>
+                  <div className="widget-size-toggle">
+                    {WIDGET_SIZES.map((size) => (
+                      <button
+                        key={size.id}
+                        type="button"
+                        className={`field-toggle ${(widget.span ?? DEFAULT_WIDGET_SPAN) === size.span ? 'active' : ''}`}
+                        title={`${size.id} widget`}
+                        onClick={() => resizeWidget(widget.id, size.span)}
+                      >
+                        {size.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="icon-button widget-remove"
+                    title="Remove widget"
+                    onClick={() => removeWidget(widget.id)}
+                  >
+                    ×
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="icon-button widget-remove"
-                  title="Remove widget"
-                  onClick={() => removeWidget(widget.id)}
-                >
-                  ×
-                </button>
-              </div>
+              )}
               <PivotChart config={widget} items={items} members={members} milestones={milestones} allTags={allTags} />
             </div>
           ))}

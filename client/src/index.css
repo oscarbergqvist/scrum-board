@@ -706,6 +706,10 @@ button.card-header:hover {
   gap: 0.5rem 1.1rem;
 }
 
+.distribution-bar + .distribution-legend {
+  margin-top: 0.6rem;
+}
+
 .distribution-legend li {
   display: flex;
   align-items: center;
@@ -727,6 +731,12 @@ button.card-header:hover {
 .legend-value {
   color: var(--text-muted);
   white-space: nowrap;
+}
+
+.widget-controls-toggle {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -0.5rem;
 }
 
 .widget-grid {
@@ -816,17 +826,19 @@ button.card-header:hover {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.bar-list li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 2fr auto;
   align-items: center;
   gap: 0.6rem;
   font-size: 0.85rem;
+}
+
+/* Each row's label/track/value become direct grid items of .bar-list
+   (rather than each <li> running its own independent grid), so the
+   columns line up across every row instead of each one sizing its
+   "auto" value column to its own text width. */
+.bar-list li {
+  display: contents;
 }
 
 .bar-list-label {
@@ -854,6 +866,7 @@ button.card-header:hover {
 }
 
 .donut-chart {
+  container-type: inline-size;
   display: flex;
   align-items: center;
   gap: 1.5rem;
@@ -861,10 +874,10 @@ button.card-header:hover {
 }
 
 .donut-ring {
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
   flex-shrink: 0;
+  width: clamp(110px, 30cqw, 260px);
+  height: clamp(110px, 30cqw, 260px);
+  border-radius: 50%;
   mask: radial-gradient(circle at center, transparent 54%, black 55%);
   -webkit-mask: radial-gradient(circle at center, transparent 54%, black 55%);
 }
