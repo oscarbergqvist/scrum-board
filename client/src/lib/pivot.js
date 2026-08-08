@@ -21,6 +21,16 @@ export const CHART_TYPES = [
   { id: 'donut', label: 'Donut' },
 ];
 
+// How many grid columns a widget spans — the grid's column count itself
+// varies with viewport width (see .widget-grid), so this is relative
+// sizing ("give it more room") rather than a fixed pixel width.
+export const WIDGET_SIZES = [
+  { id: 'narrow', span: 1, label: 'S' },
+  { id: 'medium', span: 2, label: 'M' },
+  { id: 'wide', span: 3, label: 'L' },
+];
+export const DEFAULT_WIDGET_SPAN = WIDGET_SIZES[0].span;
+
 // Status colors reuse the same series slots the rest of the app already
 // associates with each status (see milestoneColors.js, which deliberately
 // avoids these same slots for milestones so the two color languages don't

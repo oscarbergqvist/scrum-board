@@ -733,25 +733,47 @@ button.card-header:hover {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .widget-card {
-  position: relative;
+  display: flex;
+  flex-direction: column;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 1rem;
 }
 
+.widget-card.drag-over {
+  border-color: var(--accent);
+}
+
+.widget-card-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.widget-drag-handle {
+  cursor: grab;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1;
+  user-select: none;
+}
+
+.widget-size-toggle {
+  display: flex;
+  gap: 0.3rem;
+}
+
 .widget-remove {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
+  margin-left: auto;
 }
 
 .widget-card-title {
-  padding-right: 1.75rem;
   margin-bottom: 0.9rem;
 }
 
@@ -786,6 +808,7 @@ button.card-header:hover {
 }
 
 .widget-card-body {
+  flex: 1;
   min-height: 2rem;
 }
 
