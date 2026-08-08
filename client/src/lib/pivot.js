@@ -15,16 +15,22 @@ export const DIMENSIONS = [
 // 0%/100% — these are the dimensions the progress chart type offers.
 export const PROGRESS_DIMENSIONS = DIMENSIONS.filter((d) => d.id !== 'status');
 
+// The stacked-bar-list chart type's two axis pickers also offer "None",
+// which collapses that axis — grouping by None with a real stack
+// dimension is a single stacked bar; stacking by None with a real group
+// dimension is a plain ranked bar list. Both are just this chart type with
+// one axis turned off, so there's no separate "stacked bar" or "bar list"
+// chart type to pick.
+export const GROUP_DIMENSIONS = [{ id: 'none', label: 'None' }, ...DIMENSIONS];
+
 export const METRICS = [
   { id: 'count', label: 'Item count' },
   { id: 'allocation', label: 'Total allocation %' },
 ];
 
 export const CHART_TYPES = [
-  { id: 'bar', label: 'Stacked bar' },
-  { id: 'barlist', label: 'Bar list' },
-  { id: 'donut', label: 'Donut' },
   { id: 'stackedbarlist', label: 'Stacked bar list' },
+  { id: 'donut', label: 'Donut' },
   { id: 'progress', label: 'Progress bar list' },
 ];
 
@@ -213,9 +219,63 @@ export function computeProgress({ items, members, milestones, allTags, dimension
 // metric is allocation, each assignee's own capacity_percent is used
 // (same rule as computePivot's assignee+allocation case) rather than the
 // item's flat total, since allocation is inherently per-assignee, not
-// per-item. Both axes can't be "assignee" at once — the widget builder
-// prevents picking the same dimension twice.
+// per-item. Both axes can't be the same real dimension at once — the
+// widget builder prevents picking it twice — but both can independently
+// be "none".
 function contributionsForItem(item, dimension, stackDimension, metric, members, milestones, allTags) {
+  const itemAllocation = item.assignees.reduce((sum, a) => sum + (a.capacity_percent ?? 0), 0);
+
+  // Stacking turned off: each row is its own single segment, colored and
+  // labeled like the row itself — this is what makes a plain ranked bar
+  // list a special case of the two-axis pivot.
+  if (stackDimension === 'none') {
+    if (metric === 'allocation' && dimension === 'assignee') {
+      const out = [];
+      for (const a of item.assignees) {
+        const member = members.find((m) => m.id === a.team_member_id);
+        if (!member) continue;
+        out.push([member.id, member.name, member.color, member.id, member.name, member.color, a.capacity_percent ?? 0]);
+      }
+      return out;
+    }
+    const amount = metric === 'allocation' ? itemAllocation : 1;
+    return bucketsForItem(item, dimension, members, milestones, allTags).map(([key, label, color]) => [
+      key,
+      label,
+      color,
+      key,
+      label,
+      color,
+      amount,
+    ]);
+  }
+
+  // Grouping turned off: every item lands in one universal row, segmented
+  // by the real stack dimension — this is what makes a single stacked bar
+  // a special case of the two-axis pivot.
+  if (dimension === 'none') {
+    if (metric === 'allocation' && stackDimension === 'assignee') {
+      const out = [];
+      for (const a of item.assignees) {
+        const member = members.find((m) => m.id === a.team_member_id);
+        if (!member) continue;
+        out.push(['all', 'All items', null, member.id, member.name, member.color, a.capacity_percent ?? 0]);
+      }
+      return out;
+    }
+    const amount = metric === 'allocation' ? itemAllocation : 1;
+    return bucketsForItem(item, stackDimension, members, milestones, allTags).map(([key, label, color]) => [
+      'all',
+      'All items',
+      null,
+      key,
+      label,
+      color,
+      amount,
+    ]);
+  }
+
+  // Both axes real: the general two-dimensional pivot.
   if (metric === 'allocation' && dimension === 'assignee') {
     const stackBuckets = bucketsForItem(item, stackDimension, members, milestones, allTags);
     const out = [];
@@ -242,7 +302,6 @@ function contributionsForItem(item, dimension, stackDimension, metric, members, 
     return out;
   }
 
-  const itemAllocation = item.assignees.reduce((sum, a) => sum + (a.capacity_percent ?? 0), 0);
   const amount = metric === 'allocation' ? itemAllocation : 1;
   const primaryBuckets = bucketsForItem(item, dimension, members, milestones, allTags);
   const stackBuckets = bucketsForItem(item, stackDimension, members, milestones, allTags);

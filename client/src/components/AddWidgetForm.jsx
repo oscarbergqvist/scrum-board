@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CHART_TYPES, DIMENSIONS, METRICS, PROGRESS_DIMENSIONS } from '../lib/pivot.js';
+import { CHART_TYPES, DIMENSIONS, GROUP_DIMENSIONS, METRICS, PROGRESS_DIMENSIONS } from '../lib/pivot.js';
 import { EMPTY_FILTERS } from '../lib/filters.js';
 import FilterBar from './FilterBar.jsx';
 
@@ -17,40 +17,50 @@ const FILTER_CATEGORIES_BY_METRIC = {
 const PROGRESS_FILTER_CATEGORIES = ['assignee', 'milestone', 'tag'];
 
 const otherDimension = (excluded) => DIMENSIONS.find((d) => d.id !== excluded).id;
+const dimensionOptionLabel = (d, verb) => (d.id === 'none' ? `No ${verb === 'Group' ? 'grouping' : 'stacking'}` : `${verb} by ${d.label}`);
 
 export default function AddWidgetForm({ members, milestones, allTags, onAdd }) {
   const [expanded, setExpanded] = useState(false);
   const [chartType, setChartType] = useState(CHART_TYPES[0].id);
   const [dimension, setDimension] = useState(DIMENSIONS[0].id);
-  const [stackDimension, setStackDimension] = useState(otherDimension(DIMENSIONS[0].id));
+  const [stackDimension, setStackDimension] = useState('none');
   const [metric, setMetric] = useState(METRICS[0].id);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
 
   const isProgress = chartType === 'progress';
   const isStacked = chartType === 'stackedbarlist';
-  const dimensionOptions = isProgress ? PROGRESS_DIMENSIONS : isStacked ? DIMENSIONS.filter((d) => d.id !== stackDimension) : DIMENSIONS;
-  const stackDimensionOptions = DIMENSIONS.filter((d) => d.id !== dimension);
+  const dimensionOptions = isProgress
+    ? PROGRESS_DIMENSIONS
+    : isStacked
+      ? GROUP_DIMENSIONS.filter((d) => d.id === 'none' || d.id !== stackDimension)
+      : DIMENSIONS;
+  const stackDimensionOptions = GROUP_DIMENSIONS.filter((d) => d.id === 'none' || d.id !== dimension);
   const filterCategories = isProgress ? PROGRESS_FILTER_CATEGORIES : FILTER_CATEGORIES_BY_METRIC[metric];
 
   const handleChartTypeChange = (value) => {
     setChartType(value);
+    if (value === 'progress' && (dimension === 'status' || dimension === 'none')) {
+      setDimension(PROGRESS_DIMENSIONS[0].id);
+    }
+    if (value === 'donut' && dimension === 'none') {
+      setDimension(DIMENSIONS[0].id);
+    }
     if (value === 'progress') {
-      if (dimension === 'status') setDimension(PROGRESS_DIMENSIONS[0].id);
       setFilters((prev) => ({ ...prev, status: [] }));
     }
-    if (value === 'stackedbarlist' && stackDimension === dimension) {
+    if (value === 'stackedbarlist' && dimension !== 'none' && stackDimension !== 'none' && stackDimension === dimension) {
       setStackDimension(otherDimension(dimension));
     }
   };
 
   const handleDimensionChange = (value) => {
     setDimension(value);
-    if (stackDimension === value) setStackDimension(otherDimension(value));
+    if (value !== 'none' && value === stackDimension) setStackDimension(otherDimension(value));
   };
 
   const handleStackDimensionChange = (value) => {
     setStackDimension(value);
-    if (dimension === value) setDimension(otherDimension(value));
+    if (value !== 'none' && value === dimension) setDimension(otherDimension(value));
   };
 
   const handleMetricChange = (value) => {
@@ -101,7 +111,7 @@ export default function AddWidgetForm({ members, milestones, allTags, onAdd }) {
         <select value={dimension} onChange={(e) => handleDimensionChange(e.target.value)}>
           {dimensionOptions.map((d) => (
             <option key={d.id} value={d.id}>
-              Group by {d.label}
+              {dimensionOptionLabel(d, 'Group')}
             </option>
           ))}
         </select>
@@ -109,7 +119,7 @@ export default function AddWidgetForm({ members, milestones, allTags, onAdd }) {
           <select value={stackDimension} onChange={(e) => handleStackDimensionChange(e.target.value)}>
             {stackDimensionOptions.map((d) => (
               <option key={d.id} value={d.id}>
-                Stack by {d.label}
+                {dimensionOptionLabel(d, 'Stack')}
               </option>
             ))}
           </select>
