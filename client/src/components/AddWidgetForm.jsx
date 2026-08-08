@@ -16,15 +16,20 @@ const FILTER_CATEGORIES_BY_METRIC = {
 };
 const PROGRESS_FILTER_CATEGORIES = ['assignee', 'milestone', 'tag'];
 
+const otherDimension = (excluded) => DIMENSIONS.find((d) => d.id !== excluded).id;
+
 export default function AddWidgetForm({ members, milestones, allTags, onAdd }) {
   const [expanded, setExpanded] = useState(false);
   const [chartType, setChartType] = useState(CHART_TYPES[0].id);
   const [dimension, setDimension] = useState(DIMENSIONS[0].id);
+  const [stackDimension, setStackDimension] = useState(otherDimension(DIMENSIONS[0].id));
   const [metric, setMetric] = useState(METRICS[0].id);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
 
   const isProgress = chartType === 'progress';
-  const dimensionOptions = isProgress ? PROGRESS_DIMENSIONS : DIMENSIONS;
+  const isStacked = chartType === 'stackedbarlist';
+  const dimensionOptions = isProgress ? PROGRESS_DIMENSIONS : isStacked ? DIMENSIONS.filter((d) => d.id !== stackDimension) : DIMENSIONS;
+  const stackDimensionOptions = DIMENSIONS.filter((d) => d.id !== dimension);
   const filterCategories = isProgress ? PROGRESS_FILTER_CATEGORIES : FILTER_CATEGORIES_BY_METRIC[metric];
 
   const handleChartTypeChange = (value) => {
@@ -33,6 +38,19 @@ export default function AddWidgetForm({ members, milestones, allTags, onAdd }) {
       if (dimension === 'status') setDimension(PROGRESS_DIMENSIONS[0].id);
       setFilters((prev) => ({ ...prev, status: [] }));
     }
+    if (value === 'stackedbarlist' && stackDimension === dimension) {
+      setStackDimension(otherDimension(dimension));
+    }
+  };
+
+  const handleDimensionChange = (value) => {
+    setDimension(value);
+    if (stackDimension === value) setStackDimension(otherDimension(value));
+  };
+
+  const handleStackDimensionChange = (value) => {
+    setStackDimension(value);
+    if (dimension === value) setDimension(otherDimension(value));
   };
 
   const handleMetricChange = (value) => {
@@ -44,8 +62,13 @@ export default function AddWidgetForm({ members, milestones, allTags, onAdd }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const finalFilters = !isProgress && metric === 'allocation' ? { ...filters, status: ['in_progress'] } : filters;
-    const config = isProgress ? { chartType, dimension, filters: finalFilters } : { chartType, dimension, metric, filters: finalFilters };
+    const finalFilters =
+      !isProgress && metric === 'allocation' ? { ...filters, status: ['in_progress'] } : filters;
+    const config = isProgress
+      ? { chartType, dimension, filters: finalFilters }
+      : isStacked
+        ? { chartType, dimension, stackDimension, metric, filters: finalFilters }
+        : { chartType, dimension, metric, filters: finalFilters };
     onAdd(config);
     setExpanded(false);
     setFilters(EMPTY_FILTERS);
@@ -75,13 +98,22 @@ export default function AddWidgetForm({ members, milestones, allTags, onAdd }) {
             </option>
           ))}
         </select>
-        <select value={dimension} onChange={(e) => setDimension(e.target.value)}>
+        <select value={dimension} onChange={(e) => handleDimensionChange(e.target.value)}>
           {dimensionOptions.map((d) => (
             <option key={d.id} value={d.id}>
               Group by {d.label}
             </option>
           ))}
         </select>
+        {isStacked && (
+          <select value={stackDimension} onChange={(e) => handleStackDimensionChange(e.target.value)}>
+            {stackDimensionOptions.map((d) => (
+              <option key={d.id} value={d.id}>
+                Stack by {d.label}
+              </option>
+            ))}
+          </select>
+        )}
         {!isProgress && (
           <select value={metric} onChange={(e) => handleMetricChange(e.target.value)}>
             {METRICS.map((m) => (

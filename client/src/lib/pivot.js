@@ -24,6 +24,7 @@ export const CHART_TYPES = [
   { id: 'bar', label: 'Stacked bar' },
   { id: 'barlist', label: 'Bar list' },
   { id: 'donut', label: 'Donut' },
+  { id: 'stackedbarlist', label: 'Stacked bar list' },
   { id: 'progress', label: 'Progress bar list' },
 ];
 
@@ -54,6 +55,15 @@ export function widgetTitle({ dimension, metric }) {
   if (!metric) return `Progress by ${dimensionLabel}`;
   const metricLabel = METRICS.find((m) => m.id === metric)?.label ?? metric;
   return `${metricLabel} by ${dimensionLabel}`;
+}
+
+// Title for the stacked-bar-list chart type, which pivots on two
+// dimensions at once.
+export function groupedWidgetTitle({ dimension, stackDimension, metric }) {
+  const dimensionLabel = DIMENSIONS.find((d) => d.id === dimension)?.label ?? dimension;
+  const stackLabel = DIMENSIONS.find((d) => d.id === stackDimension)?.label ?? stackDimension;
+  const metricLabel = METRICS.find((m) => m.id === metric)?.label ?? metric;
+  return `${metricLabel} by ${dimensionLabel}, stacked by ${stackLabel}`;
 }
 
 function describeFilters(filters, ctx) {
@@ -87,10 +97,11 @@ function seriesColor(index) {
 }
 
 // The bucket(s) — [key, label, color] — an item belongs to for a given
-// dimension. Shared by computePivot and computeProgress; status isn't
-// included here since it's handled separately in computePivot (a plain
-// single-value field, not a lookup) and isn't offered at all for progress.
+// dimension. Shared by every pivot function below.
 function bucketsForItem(item, dimension, members, milestones, allTags) {
+  if (dimension === 'status') {
+    return [[item.status, STATUS_LABELS[item.status], STATUS_COLORS[item.status]]];
+  }
   if (dimension === 'milestone') {
     const milestone = milestones.find((m) => m.id === item.milestone_id);
     return [
@@ -142,9 +153,7 @@ export function computePivot({ items, members, milestones, allTags, dimension, m
     const itemAllocation = item.assignees.reduce((sum, a) => sum + (a.capacity_percent ?? 0), 0);
     const amount = metric === 'allocation' ? itemAllocation : 1;
 
-    if (dimension === 'status') {
-      add(item.status, STATUS_LABELS[item.status], STATUS_COLORS[item.status], amount);
-    } else if (dimension === 'assignee' && metric === 'allocation') {
+    if (dimension === 'assignee' && metric === 'allocation') {
       // Allocation is per-assignee (each has their own capacity_percent),
       // not a flat per-item amount, so this can't reuse bucketsForItem.
       for (const a of item.assignees) {
@@ -196,4 +205,124 @@ export function computeProgress({ items, members, milestones, allTags, dimension
   const overallPct = overallTotal === 0 ? 0 : Math.round((overallDone / overallTotal) * 100);
 
   return { segments, overallPct, overallTotal };
+}
+
+// One item's contributions to a two-dimensional pivot: a list of
+// [primaryKey, primaryLabel, primaryColor, stackKey, stackLabel,
+// stackColor, amount] tuples. When either axis is "assignee" and the
+// metric is allocation, each assignee's own capacity_percent is used
+// (same rule as computePivot's assignee+allocation case) rather than the
+// item's flat total, since allocation is inherently per-assignee, not
+// per-item. Both axes can't be "assignee" at once — the widget builder
+// prevents picking the same dimension twice.
+function contributionsForItem(item, dimension, stackDimension, metric, members, milestones, allTags) {
+  if (metric === 'allocation' && dimension === 'assignee') {
+    const stackBuckets = bucketsForItem(item, stackDimension, members, milestones, allTags);
+    const out = [];
+    for (const a of item.assignees) {
+      const member = members.find((m) => m.id === a.team_member_id);
+      if (!member) continue;
+      for (const [sKey, sLabel, sColor] of stackBuckets) {
+        out.push([member.id, member.name, member.color, sKey, sLabel, sColor, a.capacity_percent ?? 0]);
+      }
+    }
+    return out;
+  }
+
+  if (metric === 'allocation' && stackDimension === 'assignee') {
+    const primaryBuckets = bucketsForItem(item, dimension, members, milestones, allTags);
+    const out = [];
+    for (const a of item.assignees) {
+      const member = members.find((m) => m.id === a.team_member_id);
+      if (!member) continue;
+      for (const [pKey, pLabel, pColor] of primaryBuckets) {
+        out.push([pKey, pLabel, pColor, member.id, member.name, member.color, a.capacity_percent ?? 0]);
+      }
+    }
+    return out;
+  }
+
+  const itemAllocation = item.assignees.reduce((sum, a) => sum + (a.capacity_percent ?? 0), 0);
+  const amount = metric === 'allocation' ? itemAllocation : 1;
+  const primaryBuckets = bucketsForItem(item, dimension, members, milestones, allTags);
+  const stackBuckets = bucketsForItem(item, stackDimension, members, milestones, allTags);
+  const out = [];
+  for (const [pKey, pLabel, pColor] of primaryBuckets) {
+    for (const [sKey, sLabel, sColor] of stackBuckets) {
+      out.push([pKey, pLabel, pColor, sKey, sLabel, sColor, amount]);
+    }
+  }
+  return out;
+}
+
+// Two-dimensional version of computePivot for the "stacked bar list" chart
+// type: one row per `dimension` bucket, each row itself broken into
+// `stackDimension` segments. The same stack key gets the same color in
+// every row (ranked by its total across the whole widget), so the shared
+// legend and each row's segment order both stay consistent.
+export function computeGroupedPivot({
+  items,
+  members,
+  milestones,
+  allTags,
+  dimension,
+  stackDimension,
+  metric,
+  filters = EMPTY_FILTERS,
+}) {
+  const sourceItems = items.filter((item) => itemMatchesFilters(item, filters));
+  const rows = new Map();
+
+  for (const item of sourceItems) {
+    for (const [pKey, pLabel, , sKey, sLabel, sColor, amount] of contributionsForItem(
+      item,
+      dimension,
+      stackDimension,
+      metric,
+      members,
+      milestones,
+      allTags
+    )) {
+      let row = rows.get(pKey);
+      if (!row) {
+        row = { key: pKey, label: pLabel, segments: new Map() };
+        rows.set(pKey, row);
+      }
+      const existing = row.segments.get(sKey);
+      if (existing) {
+        existing.value += amount;
+      } else {
+        row.segments.set(sKey, { key: sKey, label: sLabel, color: sColor, value: amount });
+      }
+    }
+  }
+
+  const stackTotals = new Map();
+  for (const row of rows.values()) {
+    for (const seg of row.segments.values()) {
+      const existing = stackTotals.get(seg.key);
+      if (existing) {
+        existing.total += seg.value;
+      } else {
+        stackTotals.set(seg.key, { label: seg.label, color: seg.color, total: seg.value });
+      }
+    }
+  }
+  const stackOrder = [...stackTotals.entries()].sort((a, b) => b[1].total - a[1].total);
+  const stackColor = new Map(stackOrder.map(([key, v], idx) => [key, v.color ?? seriesColor(idx)]));
+  const stackIndex = new Map(stackOrder.map(([key], idx) => [key, idx]));
+
+  const resultRows = [...rows.values()]
+    .map((row) => {
+      const segments = [...row.segments.values()]
+        .map((seg) => ({ ...seg, color: stackColor.get(seg.key) }))
+        .sort((a, b) => stackIndex.get(a.key) - stackIndex.get(b.key));
+      const total = segments.reduce((sum, s) => sum + s.value, 0);
+      return { key: row.key, label: row.label, segments, total };
+    })
+    .sort((a, b) => b.total - a.total);
+
+  const legend = stackOrder.map(([key, v]) => ({ key, label: v.label, color: stackColor.get(key) }));
+
+  return { rows: resultRows, legend };
 }

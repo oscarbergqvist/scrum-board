@@ -865,6 +865,19 @@ button.card-header:hover {
   text-align: right;
 }
 
+.grouped-bar-fill {
+  display: flex;
+  height: 100%;
+}
+
+.grouped-bar-segment {
+  height: 100%;
+}
+
+.bar-list + .distribution-legend {
+  margin-top: 0.8rem;
+}
+
 .donut-chart {
   container-type: inline-size;
   display: flex;
